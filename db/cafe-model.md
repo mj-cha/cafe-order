@@ -8,7 +8,7 @@ DAY 34~42에는 주문 하나를 Firestore 문서 하나로 저장했습니다.
 
 | 테이블 | 담는 것 | 행 하나 | 기본키 |
 |---|---|---|---|
-| menus | 메뉴 | 메뉴 한 가지 | TODO 1 |
+| menus | 메뉴 | 메뉴 한 가지 | id |
 | orders | 주문 | 「주문하기」 한 번 | id |
 | order_items | 주문에 담긴 메뉴 | 어느 주문의 어느 메뉴 | id |
 
@@ -17,7 +17,7 @@ DAY 34~42에는 주문 하나를 Firestore 문서 하나로 저장했습니다.
 | 열 | 담는 값 | 규칙 |
 |---|---|---|
 | id | 메뉴 번호 | 비면 안 됨 · 겹치면 안 됨 (기본키) |
-| name | 메뉴 이름 | 비면 안 됨 · TODO 2 |
+| name | 메뉴 이름 | 비면 안 됨 · 겹치면 안 됨 |
 | price | 값(원) — 정수 | 비면 안 됨 |
 | category | 커피 · 음료 · 디저트 | 비면 안 됨 |
 | description | 설명 | 비워도 됨 |
@@ -26,13 +26,13 @@ DAY 34~42에는 주문 하나를 Firestore 문서 하나로 저장했습니다.
 
 | 열 | 가리키는 곳 |
 |---|---|
-| order_items.order_id | TODO 3 |
-| order_items.menu_id | TODO 4 |
+| order_items.order_id | orders.id |
+| order_items.menu_id | menus.id |
 
 ## 4. 관계
 
-- 주문 하나에 담긴 메뉴 여럿 — orders와 order_items는 TODO 5
-- 메뉴 하나도 여러 주문에 담김 — menus와 orders는 TODO 6 (가운데 order_items가 둘을 이음)
+- 주문 하나에 담긴 메뉴 여럿 — orders와 order_items는 1 : N
+- 메뉴 하나도 여러 주문에 담김 — menus와 orders는 N : M (가운데 order_items가 둘을 이음)
 
 ## 5. 1번 주문을 테이블에 담으면
 
