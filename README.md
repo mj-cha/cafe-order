@@ -27,32 +27,29 @@ npm run dev
 - `server/.env.local`에 DAY59 수업에서 쓴 `REDIS_URL`도 있어야 합니다.
 - 데이터베이스에는 `db/cafe.sql`(DAY44) · `server/auth.sql`(DAY55) · `server/image.sql`(DAY56)을 실행해 둔 상태여야 합니다.
 
-## DAY60 — 화면에서 캐시 무효화와 로그아웃 확인하기
+## DAY61 — 연결된 API 서버를 화면에서 보고 배포 계획 세우기
 
-메뉴를 고치면 그 메뉴와 목록의 캐시를 지워 새 값이 바로 보이게 합니다. 로그인 세션은 Redis에 두어, 로그아웃한 토큰을 서버가 받지 않게 합니다.
+오늘은 카페를 지금처럼 내 컴퓨터에서 켭니다. DAY62부터 API 서버와 화면을 다른 컴퓨터로 옮기므로, 화면이 어느 주소의 API 서버에 연결되어 있는지 맨 아래에 보이게 해 둡니다.
 
-1. 노션 과제의 TODO 1~6을 채우고 API 서버와 화면을 켠 뒤 로그인합니다.
-2. `src/App.jsx`의 TODO 7에 로그아웃의 주소를 적습니다. 문서(http://localhost:8081/docs)의 auth 묶음에 있습니다.
-3. 화면에서 차례로 해 보며 터미널 1을 봅니다.
+1. `src/components/ServerInfo.jsx`의 TODO 1 · 2를 채웁니다. 꼬리말(`src/components/Footer.jsx`)에 넣어 두어 모든 페이지의 맨 아래에 보입니다.
+2. API 서버와 화면을 켜고 차례로 해 봅니다.
 
-| 화면에서 하는 일 | 보이는 화면 | 터미널 1 |
+| 하는 일 | 보이는 화면 | 터미널 1 |
 |---|---|---|
-| 「장바구니」에 갔다가 60초 안에 「메뉴」 | 메뉴 일곱 | `GET /menus`만 찍히고 SELECT가 없음. 목록도 Redis에서 읽음 |
-| 아메리카노의 「자세히」 → 새 값에 4200 → 「값 고치기」 | 바로 4200원 | `PATCH /menus/1 200` 다음의 `GET /menus/1`에 SELECT. 캐시를 지워 MySQL에서 다시 읽음 |
-| 「메뉴로」 | 목록의 값도 4200원 | SELECT |
-| API 서버를 Ctrl + C로 끄고 다시 켠 뒤 화면을 새로고침 | 로그인이 그대로 | `GET /auth/me 200`(또는 304). 세션은 Redis에 있음 |
-| 「로그아웃」 | 오른쪽 위가 「로그인」으로 | `POST /auth/logout 204` |
+| http://localhost:5173 을 엶 | 메뉴 일곱, 맨 아래에 「오즈 카페 API · http://localhost:8081」 | `GET / 200` · `GET /menus 200` |
+| API 서버를 Ctrl + C로 끄고 화면을 새로고침 | 머리말과 단추는 그대로. 메뉴 자리에 「불러오지 못했습니다 — Failed to fetch」, 맨 아래에 「API 서버에 연결하지 못했습니다 · http://localhost:8081」 | 꺼져 있어 아무것도 찍히지 않음 |
+| API 서버를 다시 켜고 화면을 새로고침 | 메뉴 일곱 | `GET /menus 200`(또는 304) |
 
-4. 로그아웃한 토큰을 서버가 받지 않는지 문서에서 확인합니다. POST /auth/login을 Execute해 받은 토큰을 Authorize에 넣고 GET /auth/me(200) → POST /auth/logout(204) → GET /auth/me를 차례로 Execute하면 마지막은 401 「로그인 세션이 없습니다. 다시 로그인하세요」입니다.
+API 서버를 꺼도 머리말과 단추가 보이는 것은 화면 파일이 8081이 아니라 5173에서 오기 때문입니다.
 
-확인한 뒤에는 「값 고치기」로 4000원으로 되돌립니다.
+3. 개발자 도구(F12)의 Network 탭을 열고 새로고침한 뒤, `main.jsx`와 `menus`를 차례로 눌러 Request URL을 비교합니다. `main.jsx`는 http://localhost:5173 에서 온 화면 파일이고, `menus`는 http://localhost:8081 에서 온 메뉴 데이터입니다.
+4. 본 것을 바탕으로 `deploy/plan.md`의 TODO 3~6을 채웁니다.
 
 ### 막힐 때
 
 | 보이는 글 | 볼 곳 |
 |---|---|
-| 「로그아웃」을 눌러도 터미널 1에 `POST /auth/logout`이 없음 | 화면에서는 로그아웃한 것처럼 보여도 서버의 세션은 남아 있습니다. TODO 7의 주소 |
-| 로그인이 풀려 있음 | 토큰은 1시간 동안만 쓰고, DAY60 전에 받은 토큰에는 세션 번호가 없습니다. 다시 로그인합니다 |
+| 맨 아래에 「API 서버에 연결하지 못했습니다」인데 메뉴는 보임 | API 서버는 켜져 있습니다. TODO 1의 주소가 `/`로 시작하는지 봅니다 |
 | 불러오지 못했습니다 — Failed to fetch | API 서버가 꺼져 있습니다. 터미널 1에서 `npm run dev`. 켜져 있으면 주소창이 http://localhost:5173 인지 봅니다 |
 | Port 5173 is already in use | 다른 개발 서버가 5173을 쓰고 있습니다. 그 터미널에서 Ctrl + C로 끈 뒤 다시 켭니다 |
 | 토큰이 만료되었습니다 | 토큰은 1시간 동안만 씁니다. 로그아웃한 뒤 다시 로그인 |
@@ -95,4 +92,5 @@ npm run dev
 - [x] DAY57 오류 응답 정리와 로그인 시도 제한 — server(TypeScript) : httpError · express-rate-limit · morgan, 오류의 모양 HttpError
 - [x] DAY58 OpenAPI 명세와 Swagger UI — server(TypeScript) : openapi.json · /docs, 화면(src) : 메뉴 · 로그인 · 주문을 API 서버로(api.ts)
 - [x] DAY59 메뉴를 Redis에 캐시하기 — server(TypeScript) : node-redis 연결(REDIS_URL은 env()) · 메뉴 하나 Cache-Aside(60초) · X-Cache, 화면(src) : 메뉴 값 고치기
-- [ ] DAY60 캐시 무효화와 Redis 세션 — server(TypeScript) : 메뉴 목록 캐시 · 고친 뒤 캐시 지우기 · 로그인 세션(토큰에 sid) · 로그아웃, 화면(src) : 로그아웃이 서버의 세션도 지움
+- [x] DAY60 캐시 무효화와 Redis 세션 — server(TypeScript) : 메뉴 목록 캐시 · 고친 뒤 캐시 지우기 · 로그인 세션(토큰에 sid) · 로그아웃, 화면(src) : 로그아웃이 서버의 세션도 지움
+- [ ] DAY61 배포 계획 — 화면(src) : 맨 아래에 연결된 API 서버의 주소(ServerInfo), deploy/plan.md : 화면 · API 서버를 둘 곳과 바뀌는 주소
