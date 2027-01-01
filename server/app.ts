@@ -22,11 +22,11 @@ const openapi = JSON.parse(await readFile('openapi.json', 'utf8'));
 // 응답 헤더에서 X-Powered-By: Express를 빼기
 app.disable('x-powered-by');
 
-// ① 요청 로그 — 내 컴퓨터는 dev, 배포한 서버는 IP · 시각이 든 형식 (DAY62)
+// ① 요청 로그 — 내 컴퓨터는 dev, 서버(NODE_ENV=production)는 IP · 시각이 든 combined 형식 (DAY62)
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
-// ② CORS — 카페 앱 개발 서버(npm run dev)의 JavaScript만 응답을 읽게
-app.use(cors({ origin: 'http://localhost:5173' }));
+// ② CORS — 화면의 주소(.env.local에 적은 값)에서 연 페이지만 응답을 읽게, 없으면 http://localhost:5173 (DAY63)
+app.use(cors({ origin: process.env.TODO 1 || 'http://localhost:5173' }));
 
 // ③ JSON 본문을 읽어 req.body에 — 10kb보다 크면 413
 app.use(express.json({ limit: '10kb' }));

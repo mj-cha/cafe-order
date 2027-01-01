@@ -28,35 +28,34 @@ npm run dev
 - 데이터베이스에는 `db/cafe.sql`(DAY44) · `server/auth.sql`(DAY55) · `server/image.sql`(DAY56)을 실행해 둔 상태여야 합니다.
 - GitHub Codespaces에서 켜는 차례는 `deploy` 폴더에 있습니다(DAY62부터).
 
-## DAY62 — API 서버를 codespace에서 켜고 내 컴퓨터의 화면에서 부르기
+## DAY63 — 화면도 codespace에서 열고 CORS_ORIGIN으로 연결하기
 
-지금까지는 화면과 API 서버를 모두 내 컴퓨터에서 켰습니다. 오늘은 API 서버를 GitHub Codespaces의 컴퓨터에서 켭니다. 화면의 코드는 고치지 않고, 요청을 보낼 주소만 `.env.local`에서 바꿉니다.
+어제는 화면을 내 컴퓨터에서 켰습니다. 오늘은 화면도 codespace에서 빌드해 엽니다. 내 컴퓨터에서는 브라우저만 씁니다.
 
-1. `server/app.ts`의 TODO 1 · 2와 `deploy/server.md`의 TODO 3~6을 채우고 커밋 · push 합니다.
-2. `deploy/server.md`의 ①~⑥을 차례로 합니다. codespace에서 API 서버를 켜고, 내 컴퓨터의 화면을 그 주소에 연결합니다.
-3. codespace에서 `pm2 logs cafe-api`를 켜 둔 채 내 컴퓨터의 화면에서 차례로 해 봅니다.
+1. `server/app.ts`의 TODO 1과 `deploy/web.md`의 TODO 2~6을 채우고 커밋 · push 합니다.
+2. `deploy/web.md`를 차례로 합니다. ③에서 화면은 열리지만 메뉴는 보이지 않고, ④까지 하면 보입니다.
 
-| 화면에서 하는 일 | 보이는 화면 | codespace의 로그 |
+| 하는 일 | 보이는 화면 | codespace의 로그 (`pm2 logs cafe-api`) |
 |---|---|---|
-| http://localhost:5173 을 엶 | 메뉴 일곱, 맨 아래에 「오즈 카페 API · https://이름-8081.app.github.dev」 | `"GET /menus HTTP/1.1" 200 …` |
-| 로그인 | 오른쪽 위에 내 이메일 | `"POST /auth/login HTTP/1.1" 200 …` |
-| 메뉴를 담고 「주문하기」 | 주문 번호 | `INSERT INTO …` 다음에 `"POST /orders HTTP/1.1" 201 …` |
+| ③에서 4173 주소를 엶 | 메뉴 자리에 「불러오지 못했습니다 — Failed to fetch」 | `"GET /menus HTTP/1.1" 200 …` |
+| ④를 하고 새로고침 | 메뉴 일곱 | `"GET /menus HTTP/1.1" 200 …` |
+| 로그인하고 메뉴를 담아 「주문하기」 | 주문 번호 | `"POST /orders HTTP/1.1" 201 …` |
+| 메뉴의 「자세히」에서 새로고침 | 그 메뉴가 그대로 열림 | `"GET /menus/1 HTTP/1.1" 200 …` |
 
-줄 뒤쪽의 `"http://localhost:5173/"`는 요청을 보낸 화면의 주소입니다. 내 컴퓨터의 화면이 보낸 요청을 다른 컴퓨터의 서버가 받아 처리한 것입니다. 메뉴와 주문은 두 서버가 같은 TiDB Cloud에서 읽고 쓰므로, 내 컴퓨터의 서버로 되돌려도 방금 한 주문이 「내 주문」에 있습니다.
+첫 줄에서도 서버는 200으로 답했습니다. 브라우저가 허락되지 않은 주소의 화면이라 응답을 넘겨주지 않은 것입니다(DAY51). 로그인은 다시 해야 합니다. 토큰을 두는 localStorage는 화면의 주소마다 따로입니다.
+
+어제 로그의 줄 뒤쪽에 보이던 화면의 주소는 오늘 `"-"`로 찍힙니다. codespace의 주소로 연 화면에는 GitHub이 `referrer-policy: same-origin` 헤더를 붙여, 브라우저가 다른 주소로 보내는 요청에 화면의 주소를 적지 않습니다.
 
 ### 막힐 때
 
 | 보이는 글 | 볼 곳 |
 |---|---|
-| 불러오지 못했습니다 — Failed to fetch | 8081 포트가 비공개일 때가 많습니다. codespace를 멈췄다 열면 비공개로 돌아가므로 `deploy/server.md` ⑤의 gh 명령을 다시 칩니다. 공개인데도 그러면 `pm2 list`의 status가 online인지 봅니다 |
-| gh 명령이 `429 Too Many Requests` | GitHub이 요청을 잠시 막은 것이고, 포트는 아직 비공개입니다. 1분쯤 뒤 같은 명령을 다시 칩니다 |
-| 맨 아래 주소가 http://localhost:8081 그대로 | `.env.local`을 저장했는지, `server` 폴더가 아니라 cafe-order 폴더에 있는지 봅니다. 그래도 그대로면 `npm run dev`를 껐다 켭니다 |
-| codespace의 `npm start`가 「.env.local에서 … 값을 찾지 못함」 | codespace의 `server/.env.local`에 그 이름의 줄이 없습니다 |
-| codespace의 `npm start`가 데이터베이스 연결 오류로 멈춤 | DB_HOST가 127.0.0.1이면 내 컴퓨터의 MySQL이라 codespace에서 닿지 않습니다. TiDB Cloud의 값을 적습니다. TiDB Cloud의 Networking을 내 IP만 허용하게 바꿔 두었으면 Allow_all_public_connections를 다시 켭니다 |
-| 로그에 `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR` | 로그인 시도 제한(DAY57)이 남긴 글입니다. 로그인은 그대로 되고, DAY64에서 고칩니다 |
-| 로그에 같은 요청이 두 번 | 내 컴퓨터의 화면은 개발 모드라 StrictMode가 useEffect를 한 번 더 실행합니다(DAY39). DAY63의 빌드한 화면은 한 번만 보냅니다 |
+| Failed to fetch, Console에 `not equal to the supplied origin` | `server/.env.local`의 CORS_ORIGIN이 주소창의 주소와 같은지(끝에 `/` 없이) 보고 `pm2 restart cafe-api` |
+| Failed to fetch, Console에 `No 'Access-Control-Allow-Origin' header` | 요청이 API 서버에 닿지 않았습니다. 포트 탭에서 8081이 비공개면 `deploy/web.md` ①의 gh 명령을 다시 치고, Public이면 `pm2 list`의 status가 online인지 봅니다 |
+| `grep`이 아무것도 찍지 않음 | `.env.local`을 고치기 전에 빌드했습니다. 고친 뒤 다시 빌드합니다 |
+| 4173 주소가 열리지 않음 | 터미널에서 preview가 켜져 있는지, GitHub에 로그인한 브라우저인지 봅니다 |
+| 내 컴퓨터의 http://localhost:5173 화면이 Failed to fetch | codespace의 서버는 이제 4173 주소만 허락합니다. 내 컴퓨터 `.env.local`의 VITE_API_URL 줄 맨 앞에 `#`를 붙이고 내 컴퓨터의 서버를 켭니다 |
 | 메뉴 사진이 깨져 보임 | 올린 사진 파일은 내 컴퓨터의 `server/uploads`에 있고(DAY56) codespace에는 없습니다. 그대로 두어도 됩니다 |
-| 코드를 고쳤는데 그대로 | 내 컴퓨터에서 커밋 · push → codespace에서 `git pull` → `pm2 restart cafe-api` |
 
 
 ## 기능 목록
@@ -96,4 +95,5 @@ npm run dev
 - [x] DAY59 메뉴를 Redis에 캐시하기 — server(TypeScript) : node-redis 연결(REDIS_URL은 env()) · 메뉴 하나 Cache-Aside(60초) · X-Cache, 화면(src) : 메뉴 값 고치기
 - [x] DAY60 캐시 무효화와 Redis 세션 — server(TypeScript) : 메뉴 목록 캐시 · 고친 뒤 캐시 지우기 · 로그인 세션(토큰에 sid) · 로그아웃, 화면(src) : 로그아웃이 서버의 세션도 지움
 - [x] DAY61 배포 계획 — 화면(src) : 맨 아래에 연결된 API 서버의 주소(ServerInfo), deploy/plan.md : 화면 · API 서버를 둘 곳과 바뀌는 주소
-- [ ] DAY62 API 서버를 codespace에서 켜기 — deploy/server.md(PM2 · 포트 공개), server(TypeScript) : 배포한 서버(NODE_ENV=production)는 combined 로그, 화면은 VITE_API_URL로 연결
+- [x] DAY62 API 서버를 codespace에서 켜기 — deploy/server.md(PM2 · 포트 공개), server(TypeScript) : 배포한 서버(NODE_ENV=production)는 combined 로그, 화면은 VITE_API_URL로 연결
+- [ ] DAY63 화면도 codespace에서 열기 — deploy/web.md(build · preview), server(TypeScript) : 허락할 화면의 주소를 CORS_ORIGIN으로
