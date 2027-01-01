@@ -23,7 +23,7 @@ const openapi = JSON.parse(await readFile('openapi.json', 'utf8'));
 app.disable('x-powered-by');
 
 // ① 요청 로그 — 내 컴퓨터는 dev, 배포한 서버는 IP · 시각이 든 형식 (DAY62)
-app.use(morgan(process.env.TODO 1 === 'production' ? 'TODO 2' : 'dev'));
+app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
 // ② CORS — 카페 앱 개발 서버(npm run dev)의 JavaScript만 응답을 읽게
 app.use(cors({ origin: 'http://localhost:5173' }));

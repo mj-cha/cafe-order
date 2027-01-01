@@ -45,15 +45,15 @@ npm start
 
 ```bash
 npm install -g pm2
-pm2 start app.ts --name cafe-api --node-args="TODO 3=.env.local"
+pm2 start app.ts --name cafe-api --node-args="--env-file=.env.local"
 pm2 list
-pm2 TODO 4
+pm2 save
 ```
 
 ## ⑤ 포트를 밖에 열기
 
 ```bash
-gh codespace ports visibility TODO 5 -c $CODESPACE_NAME
+gh codespace ports visibility 8081:public -c $CODESPACE_NAME
 echo https://$CODESPACE_NAME-8081.app.github.dev
 ```
 
@@ -65,7 +65,7 @@ echo가 찍은 주소를 브라우저에서 엽니다. GitHub의 안내 화면�
 2. cafe-order 폴더의 `.env.local`에 한 줄을 적습니다. 파일이 없으면 `.env.example`을 복사해 만듭니다. 주소 끝에 `/`는 붙이지 않습니다.
 
 ```
-TODO 6=https://이름-8081.app.github.dev
+VITE_API_URL=https://이름-8081.app.github.dev
 ```
 
 3. cafe-order 폴더에서 `npm run dev`를 치고 http://localhost:5173 을 엽니다.
