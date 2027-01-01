@@ -6,8 +6,8 @@
 
 | 무엇 | 지금 켜는 곳 | AWS에 배포하면 | DAY62~65에 해 볼 곳 |
 |---|---|---|---|
-| 화면 파일 (`npm run build`로 만든 dist) | 내 컴퓨터의 5173 포트 | TODO 3 | GitHub Codespaces |
-| API 서버 (`server` 폴더) | 내 컴퓨터의 8081 포트 | TODO 4 | GitHub Codespaces |
+| 화면 파일 (`npm run build`로 만든 dist) | 내 컴퓨터의 5173 포트 | S3 | GitHub Codespaces |
+| API 서버 (`server` 폴더) | 내 컴퓨터의 8081 포트 | EC2 | GitHub Codespaces |
 | 메뉴 · 주문 · 회원 | TiDB Cloud | TiDB Cloud 그대로 | TiDB Cloud 그대로 |
 | 메뉴 캐시 · 로그인 세션 | Redis Cloud | Redis Cloud 그대로 | Redis Cloud 그대로 |
 
@@ -21,8 +21,8 @@
 
 | 적힌 곳 | 지금 적힌 주소 | 무엇의 주소인가 |
 |---|---|---|
-| `src/api.ts`의 API_URL | TODO 5 | 화면이 요청을 보낼 API 서버 |
-| `server/app.ts`의 ② cors origin | TODO 6 | API 서버가 응답을 읽게 허락할 화면 |
+| `src/api.ts`의 API_URL | http://localhost:8081 | 화면이 요청을 보낼 API 서버 |
+| `server/app.ts`의 ② cors origin | http://localhost:5173 | API 서버가 응답을 읽게 허락할 화면 |
 
 localhost는 「지금 이 컴퓨터」를 가리킵니다. 배포한 카페를 다른 사람이 열면 localhost는 그 사람의 컴퓨터가 되므로, 두 주소를 모두 인터넷 주소로 바꿔야 합니다.
 
