@@ -26,35 +26,37 @@ npm run dev
 - `server/.env.local`이 없으면 `server/.env.example`을 복사해 값을 적습니다.
 - `server/.env.local`에 DAY59 수업에서 쓴 `REDIS_URL`도 있어야 합니다.
 - 데이터베이스에는 `db/cafe.sql`(DAY44) · `server/auth.sql`(DAY55) · `server/image.sql`(DAY56)을 실행해 둔 상태여야 합니다.
+- GitHub Codespaces에서 켜는 차례는 `deploy` 폴더에 있습니다(DAY62부터).
 
-## DAY61 — 연결된 API 서버를 화면에서 보고 배포 계획 세우기
+## DAY62 — API 서버를 codespace에서 켜고 내 컴퓨터의 화면에서 부르기
 
-오늘은 카페를 지금처럼 내 컴퓨터에서 켭니다. DAY62부터 API 서버와 화면을 다른 컴퓨터로 옮기므로, 화면이 어느 주소의 API 서버에 연결되어 있는지 맨 아래에 보이게 해 둡니다.
+지금까지는 화면과 API 서버를 모두 내 컴퓨터에서 켰습니다. 오늘은 API 서버를 GitHub Codespaces의 컴퓨터에서 켭니다. 화면의 코드는 고치지 않고, 요청을 보낼 주소만 `.env.local`에서 바꿉니다.
 
-1. `src/components/ServerInfo.jsx`의 TODO 1 · 2를 채웁니다. 꼬리말(`src/components/Footer.jsx`)에 넣어 두어 모든 페이지의 맨 아래에 보입니다.
-2. API 서버와 화면을 켜고 차례로 해 봅니다.
+1. `server/app.ts`의 TODO 1 · 2와 `deploy/server.md`의 TODO 3~6을 채우고 커밋 · push 합니다.
+2. `deploy/server.md`의 ①~⑥을 차례로 합니다. codespace에서 API 서버를 켜고, 내 컴퓨터의 화면을 그 주소에 연결합니다.
+3. codespace에서 `pm2 logs cafe-api`를 켜 둔 채 내 컴퓨터의 화면에서 차례로 해 봅니다.
 
-| 하는 일 | 보이는 화면 | 터미널 1 |
+| 화면에서 하는 일 | 보이는 화면 | codespace의 로그 |
 |---|---|---|
-| http://localhost:5173 을 엶 | 메뉴 일곱, 맨 아래에 「오즈 카페 API · http://localhost:8081」 | `GET / 200` · `GET /menus 200` |
-| API 서버를 Ctrl + C로 끄고 화면을 새로고침 | 머리말과 단추는 그대로. 메뉴 자리에 「불러오지 못했습니다 — Failed to fetch」, 맨 아래에 「API 서버에 연결하지 못했습니다 · http://localhost:8081」 | 꺼져 있어 아무것도 찍히지 않음 |
-| API 서버를 다시 켜고 화면을 새로고침 | 메뉴 일곱 | `GET /menus 200`(또는 304) |
+| http://localhost:5173 을 엶 | 메뉴 일곱, 맨 아래에 「오즈 카페 API · https://이름-8081.app.github.dev」 | `"GET /menus HTTP/1.1" 200 …` |
+| 로그인 | 오른쪽 위에 내 이메일 | `"POST /auth/login HTTP/1.1" 200 …` |
+| 메뉴를 담고 「주문하기」 | 주문 번호 | `INSERT INTO …` 다음에 `"POST /orders HTTP/1.1" 201 …` |
 
-API 서버를 꺼도 머리말과 단추가 보이는 것은 화면 파일이 8081이 아니라 5173에서 오기 때문입니다.
-
-3. 개발자 도구(F12)의 Network 탭을 열고 새로고침한 뒤, `main.jsx`와 `menus`를 차례로 눌러 Request URL을 비교합니다. `main.jsx`는 http://localhost:5173 에서 온 화면 파일이고, `menus`는 http://localhost:8081 에서 온 메뉴 데이터입니다.
-4. 본 것을 바탕으로 `deploy/plan.md`의 TODO 3~6을 채웁니다.
+줄 뒤쪽의 `"http://localhost:5173/"`는 요청을 보낸 화면의 주소입니다. 내 컴퓨터의 화면이 보낸 요청을 다른 컴퓨터의 서버가 받아 처리한 것입니다. 메뉴와 주문은 두 서버가 같은 TiDB Cloud에서 읽고 쓰므로, 내 컴퓨터의 서버로 되돌려도 방금 한 주문이 「내 주문」에 있습니다.
 
 ### 막힐 때
 
 | 보이는 글 | 볼 곳 |
 |---|---|
-| 맨 아래에 「API 서버에 연결하지 못했습니다」인데 메뉴는 보임 | API 서버는 켜져 있습니다. TODO 1의 주소가 `/`로 시작하는지 봅니다 |
-| 불러오지 못했습니다 — Failed to fetch | API 서버가 꺼져 있습니다. 터미널 1에서 `npm run dev`. 켜져 있으면 주소창이 http://localhost:5173 인지 봅니다 |
-| Port 5173 is already in use | 다른 개발 서버가 5173을 쓰고 있습니다. 그 터미널에서 Ctrl + C로 끈 뒤 다시 켭니다 |
-| 토큰이 만료되었습니다 | 토큰은 1시간 동안만 씁니다. 로그아웃한 뒤 다시 로그인 |
-| 터미널 1에 같은 줄이 두 번 | 개발 모드의 StrictMode가 useEffect를 한 번 더 실행합니다(DAY39). 304는 내용이 그대로라는 응답입니다 |
-| 터미널 1에 `OPTIONS … 204` | 토큰이나 JSON을 보내기 전에 브라우저가 먼저 보내는 사전 요청입니다(DAY51) |
+| 불러오지 못했습니다 — Failed to fetch | 8081 포트가 비공개일 때가 많습니다. codespace를 멈췄다 열면 비공개로 돌아가므로 `deploy/server.md` ⑤의 gh 명령을 다시 칩니다. 공개인데도 그러면 `pm2 list`의 status가 online인지 봅니다 |
+| gh 명령이 `429 Too Many Requests` | GitHub이 요청을 잠시 막은 것이고, 포트는 아직 비공개입니다. 1분쯤 뒤 같은 명령을 다시 칩니다 |
+| 맨 아래 주소가 http://localhost:8081 그대로 | `.env.local`을 저장했는지, `server` 폴더가 아니라 cafe-order 폴더에 있는지 봅니다. 그래도 그대로면 `npm run dev`를 껐다 켭니다 |
+| codespace의 `npm start`가 「.env.local에서 … 값을 찾지 못함」 | codespace의 `server/.env.local`에 그 이름의 줄이 없습니다 |
+| codespace의 `npm start`가 데이터베이스 연결 오류로 멈춤 | DB_HOST가 127.0.0.1이면 내 컴퓨터의 MySQL이라 codespace에서 닿지 않습니다. TiDB Cloud의 값을 적습니다. TiDB Cloud의 Networking을 내 IP만 허용하게 바꿔 두었으면 Allow_all_public_connections를 다시 켭니다 |
+| 로그에 `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR` | 로그인 시도 제한(DAY57)이 남긴 글입니다. 로그인은 그대로 되고, DAY64에서 고칩니다 |
+| 로그에 같은 요청이 두 번 | 내 컴퓨터의 화면은 개발 모드라 StrictMode가 useEffect를 한 번 더 실행합니다(DAY39). DAY63의 빌드한 화면은 한 번만 보냅니다 |
+| 메뉴 사진이 깨져 보임 | 올린 사진 파일은 내 컴퓨터의 `server/uploads`에 있고(DAY56) codespace에는 없습니다. 그대로 두어도 됩니다 |
+| 코드를 고쳤는데 그대로 | 내 컴퓨터에서 커밋 · push → codespace에서 `git pull` → `pm2 restart cafe-api` |
 
 
 ## 기능 목록
@@ -93,4 +95,5 @@ API 서버를 꺼도 머리말과 단추가 보이는 것은 화면 파일이 80
 - [x] DAY58 OpenAPI 명세와 Swagger UI — server(TypeScript) : openapi.json · /docs, 화면(src) : 메뉴 · 로그인 · 주문을 API 서버로(api.ts)
 - [x] DAY59 메뉴를 Redis에 캐시하기 — server(TypeScript) : node-redis 연결(REDIS_URL은 env()) · 메뉴 하나 Cache-Aside(60초) · X-Cache, 화면(src) : 메뉴 값 고치기
 - [x] DAY60 캐시 무효화와 Redis 세션 — server(TypeScript) : 메뉴 목록 캐시 · 고친 뒤 캐시 지우기 · 로그인 세션(토큰에 sid) · 로그아웃, 화면(src) : 로그아웃이 서버의 세션도 지움
-- [ ] DAY61 배포 계획 — 화면(src) : 맨 아래에 연결된 API 서버의 주소(ServerInfo), deploy/plan.md : 화면 · API 서버를 둘 곳과 바뀌는 주소
+- [x] DAY61 배포 계획 — 화면(src) : 맨 아래에 연결된 API 서버의 주소(ServerInfo), deploy/plan.md : 화면 · API 서버를 둘 곳과 바뀌는 주소
+- [ ] DAY62 API 서버를 codespace에서 켜기 — deploy/server.md(PM2 · 포트 공개), server(TypeScript) : 배포한 서버(NODE_ENV=production)는 combined 로그, 화면은 VITE_API_URL로 연결
