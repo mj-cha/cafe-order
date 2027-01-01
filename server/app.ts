@@ -26,7 +26,7 @@ app.disable('x-powered-by');
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
 // ② CORS — 화면의 주소(.env.local에 적은 값)에서 연 페이지만 응답을 읽게, 없으면 http://localhost:5173 (DAY63)
-app.use(cors({ origin: process.env.TODO 1 || 'http://localhost:5173' }));
+app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:5173' }));
 
 // ③ JSON 본문을 읽어 req.body에 — 10kb보다 크면 413
 app.use(express.json({ limit: '10kb' }));

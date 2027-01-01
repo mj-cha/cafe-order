@@ -30,8 +30,8 @@ code .env.local
 `.env.local`의 `VITE_API_URL=` 뒤를 echo가 찍은 주소로 고쳐 저장한 뒤 빌드합니다. 주소 끝에 `/`는 붙이지 않습니다.
 
 ```bash
-npm run TODO 2
-grep -o 'https://[a-z0-9-]*-TODO 3.app.github.dev' dist/assets/*.js
+npm run build
+grep -o 'https://[a-z0-9-]*-8081.app.github.dev' dist/assets/*.js
 ```
 
 `grep`이 같은 주소를 찍으면 빌드한 화면에 API 서버의 주소가 들어간 것입니다. 같은 주소가 여러 줄이어도 맞습니다.
@@ -39,7 +39,7 @@ grep -o 'https://[a-z0-9-]*-TODO 3.app.github.dev' dist/assets/*.js
 ## ③ 빌드한 화면 열기
 
 ```bash
-npm run TODO 4
+npm run preview
 ```
 
 오른쪽 아래에 뜨는 알림에서 「브라우저에서 열기」를 누르면 `https://이름-4173.app.github.dev`가 열립니다. 이 포트는 비공개 그대로 둡니다. GitHub에 로그인한 내 브라우저에서는 열립니다.
@@ -54,7 +54,7 @@ preview는 켜 둔 채 터미널의 `+`로 새 터미널을 엽니다.
 
 ```bash
 cd server
-echo https://$CODESPACE_NAME-TODO 5.app.github.dev
+echo https://$CODESPACE_NAME-4173.app.github.dev
 code .env.local
 ```
 
@@ -67,7 +67,7 @@ CORS_ORIGIN=화면의 주소
 서버를 다시 켜면 `.env.local`을 새로 읽습니다.
 
 ```bash
-pm2 TODO 6 cafe-api
+pm2 restart cafe-api
 ```
 
 ③에서 연 화면을 새로고침하면 메뉴가 보입니다.
